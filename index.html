@@ -43,26 +43,32 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
+      overflow-x: hidden;
     }
 
     .wrap {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 24px 18px 48px;
+      padding: 20px 16px 44px;
     }
 
     header {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
-      align-items: center;
+      gap: 10px 14px;
+      align-items: flex-start;
       justify-content: space-between;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
+    }
+
+    .header-main {
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
     h1 {
       margin: 0;
-      font-size: 1.35rem;
+      font-size: clamp(1.15rem, 2.2vw, 1.4rem);
       font-weight: 700;
       letter-spacing: -0.01em;
     }
@@ -70,11 +76,12 @@
     .meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 6px 8px;
       align-items: center;
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       margin-top: 6px;
+      min-width: 0;
     }
 
     .badge {
@@ -85,8 +92,13 @@
       border-radius: 999px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--text);
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .badge.stale {
@@ -100,6 +112,7 @@
       height: 7px;
       border-radius: 50%;
       background: var(--warn);
+      flex: 0 0 auto;
     }
     .dot.ok { background: var(--ok); }
     .dot.err { background: var(--err); }
@@ -109,6 +122,7 @@
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
+      flex: 0 1 auto;
     }
 
     button, select, input {
@@ -119,14 +133,17 @@
       border-radius: 9px;
       padding: 8px 12px;
       outline: none;
+      min-height: 38px;
     }
 
     button {
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
     }
 
     button:hover, select:hover {
@@ -146,6 +163,7 @@
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 2px;
+      min-height: 38px;
     }
 
     .seg button {
@@ -153,7 +171,8 @@
       background: transparent;
       padding: 5px 10px;
       border-radius: 7px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
+      min-height: 32px;
     }
 
     .seg button.active {
@@ -164,17 +183,18 @@
 
     .kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .kpi {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px 16px;
+      padding: 12px 14px;
       box-shadow: var(--shadow);
+      min-width: 0;
     }
 
     .kpi.stale {
@@ -182,19 +202,20 @@
     }
 
     .kpi .label {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
     }
 
     .kpi .val {
-      font-size: 1.45rem;
+      font-size: 1.3rem;
       font-weight: 700;
       margin-top: 2px;
       font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
     }
 
     .kpi .sub {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       margin-top: 2px;
     }
@@ -206,13 +227,15 @@
 
     .toolbar {
       display: grid;
-      grid-template-columns: minmax(220px, 1fr) minmax(240px, 340px) auto;
+      grid-template-columns: minmax(200px, 1fr) minmax(220px, 320px) auto;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    @media (max-width: 820px) {
-      .toolbar { grid-template-columns: 1fr; }
+    .toolbar input,
+    .toolbar select {
+      width: 100%;
+      min-width: 0;
     }
 
     .card {
@@ -225,16 +248,17 @@
 
     .table-wrap {
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
     }
 
     th, td {
-      padding: 10px 14px;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border);
       text-align: left;
       white-space: nowrap;
@@ -244,7 +268,7 @@
       background: var(--surface-2);
       color: var(--muted);
       font-weight: 600;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       cursor: pointer;
@@ -266,19 +290,21 @@
 
     .mono {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
     }
 
     .copy-btn {
-      padding: 3px 8px;
+      padding: 4px 9px;
       font-size: 0.78rem;
-      border-radius: 6px;
+      border-radius: 7px;
+      min-height: 30px;
     }
 
     .toast {
       position: fixed;
-      right: 18px;
-      bottom: 18px;
+      right: 16px;
+      bottom: 16px;
+      max-width: calc(100vw - 32px);
       background: var(--surface-2);
       border: 1px solid var(--accent);
       color: var(--text);
@@ -290,6 +316,7 @@
       transition: opacity 0.2s, transform 0.2s;
       pointer-events: none;
       font-size: 0.88rem;
+      z-index: 50;
     }
 
     .toast.show {
@@ -298,16 +325,138 @@
     }
 
     .empty {
-      padding: 32px;
+      padding: 32px 18px;
       text-align: center;
       color: var(--muted);
+    }
+
+    @media (max-width: 900px) {
+      .kpis {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .kpis .kpi:nth-child(4) {
+        grid-column: span 1;
+      }
+      .kpis .kpi:nth-child(5) {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .wrap {
+        padding: 16px 12px 36px;
+      }
+      header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .header-main {
+        flex: none;
+        width: 100%;
+      }
+      .actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .toolbar {
+        grid-template-columns: 1fr 1fr;
+      }
+      .toolbar #btnReset {
+        grid-column: 1 / -1;
+      }
+      .kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpis .kpi:last-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .badge {
+        white-space: normal;
+        line-height: 1.3;
+      }
+      .actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .seg {
+        width: 100%;
+      }
+      .seg button {
+        flex: 1 1 0;
+      }
+      #btnTheme {
+        grid-column: 1 / -1;
+      }
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .table-wrap {
+        overflow-x: visible;
+      }
+      table, thead, tbody, tr, th, td {
+        display: block;
+        width: 100%;
+      }
+      thead {
+        display: none;
+      }
+      tbody tr {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      tbody tr:last-child {
+        border-bottom: 0;
+      }
+      td {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 4px 0;
+        border-bottom: 0;
+        white-space: normal;
+        text-align: left;
+      }
+      td.num {
+        text-align: right;
+      }
+      td[data-label]::before {
+        content: attr(data-label);
+        color: var(--muted);
+        font-size: 0.78rem;
+        flex: 0 0 auto;
+      }
+      td.action-cell {
+        justify-content: flex-end;
+        padding-top: 8px;
+      }
+      td.action-cell::before {
+        display: none;
+      }
+      .copy-btn {
+        width: 100%;
+        min-height: 36px;
+      }
+      .toast {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        max-width: none;
+        text-align: center;
+      }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div>
+      <div class="header-main">
         <h1>AS209242 — Подсети и GeoIP по странам</h1>
         <div class="meta">
           <span class="badge"><span id="statusDot" class="dot"></span><span id="statusText">Загрузка...</span></span>
@@ -338,7 +487,7 @@
       <div class="kpi"><div class="label">Всего в датасете</div><div id="kpiTotal" class="val">0</div></div>
       <div id="kpiUpdatedCard" class="kpi">
         <div class="label">Дата обновления</div>
-        <div id="kpiUpdated" class="val" style="font-size: 1.05rem;">—</div>
+        <div id="kpiUpdated" class="val" style="font-size: 1rem;">—</div>
         <div id="kpiUpdatedAge" class="sub">—</div>
       </div>
     </section>
@@ -365,10 +514,9 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // Замени <USER>/<REPO> на свой репозиторий или оставь ./as209242-countries.json для локального теста
     const DATA_URLS = [
-      "https://cdn.jsdelivr.net/gh/<USER>/<REPO>@main/as209242-countries.json",
-      "https://raw.githubusercontent.com/<USER>/<REPO>/refs/heads/main/as209242-countries.json",
+      "https://cdn.jsdelivr.net/gh/jinndi/cf-spectrum@main/as209242-countries.json",
+      "https://raw.githubusercontent.com/jinndi/cf-spectrum/refs/heads/main/as209242-countries.json",
       "./as209242-countries.json"
     ];
 
@@ -379,7 +527,7 @@
       updatedAt: null,
       sourceUsed: null,
       lang: localStorage.getItem("geoip_lang") || "ru",
-      view: "subnets", // "subnets" | "summary"
+      view: "subnets",
       country: "",
       search: "",
       sortKey: "cidr",
@@ -648,10 +796,10 @@
         empty.hidden = summary.length > 0;
         tbody.innerHTML = summary.map((r) => `
           <tr class="clickable" data-iso="${r.iso}">
-            <td>${r.country}</td>
-            <td class="mono">${r.iso}</td>
-            <td class="num">${formatNum(r.subnets)}</td>
-            <td class="num">${formatNum(r.ips)}</td>
+            <td data-label="Страна">${r.country}</td>
+            <td data-label="ISO" class="mono">${r.iso}</td>
+            <td data-label="Подсетей" class="num">${formatNum(r.subnets)}</td>
+            <td data-label="Всего IP" class="num">${formatNum(r.ips)}</td>
           </tr>`).join("");
 
         tbody.querySelectorAll("tr[data-iso]").forEach((tr) => {
@@ -677,11 +825,11 @@
         empty.hidden = rows.length > 0;
         tbody.innerHTML = rows.map((r) => `
           <tr>
-            <td class="mono">${r.cidr}</td>
-            <td class="mono">${r.start} - ${r.end}</td>
-            <td>${countryLabel(r)}</td>
-            <td class="num">${formatNum(r.count)}</td>
-            <td class="num"><button class="copy-btn" data-cidr="${r.cidr}" type="button">Копировать</button></td>
+            <td data-label="CIDR" class="mono">${r.cidr}</td>
+            <td data-label="Диапазон" class="mono">${r.start} - ${r.end}</td>
+            <td data-label="Страна">${countryLabel(r)}</td>
+            <td data-label="IP" class="num">${formatNum(r.count)}</td>
+            <td class="num action-cell"><button class="copy-btn" data-cidr="${r.cidr}" type="button">Копировать</button></td>
           </tr>`).join("");
 
         tbody.querySelectorAll(".copy-btn").forEach((btn) => {
