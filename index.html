@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AS209242 GeoIP — Подсети и страны</title>
+  <title>Подсети CLOUDFLARESPECTRUM (Cloudflare London, LLC) по странам с проверкой доступности.</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -15,9 +15,11 @@
       --accent: #4f8cff;
       --accent-soft: rgba(79, 140, 255, 0.14);
       --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
       --warn: #f59e0b;
       --warn-soft: rgba(245, 158, 11, 0.14);
       --err: #ef4444;
+      --err-soft: rgba(239, 68, 68, 0.14);
       --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
       --radius: 12px;
     }
@@ -31,7 +33,9 @@
       --muted: #5a6a85;
       --accent: #2563eb;
       --accent-soft: rgba(37, 99, 235, 0.1);
+      --ok-soft: rgba(22, 163, 74, 0.12);
       --warn-soft: rgba(245, 158, 11, 0.14);
+      --err-soft: rgba(220, 38, 38, 0.12);
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
 
@@ -146,8 +150,13 @@
       white-space: nowrap;
     }
 
-    button:hover, select:hover {
+    button:hover:not(:disabled), select:hover {
       border-color: var(--accent);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     button.primary {
@@ -155,6 +164,13 @@
       border-color: var(--accent);
       color: #fff;
       font-weight: 600;
+    }
+
+    button.small {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+      min-height: 30px;
     }
 
     .seg {
@@ -197,15 +213,8 @@
       min-width: 0;
     }
 
-    .kpi.stale {
-      border-color: var(--warn);
-    }
-
-    .kpi .label {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
+    .kpi.stale { border-color: var(--warn); }
+    .kpi .label { font-size: 0.78rem; color: var(--muted); }
     .kpi .val {
       font-size: 1.3rem;
       font-weight: 700;
@@ -213,30 +222,17 @@
       font-variant-numeric: tabular-nums;
       overflow-wrap: anywhere;
     }
-
-    .kpi .sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .kpi .sub.stale {
-      color: var(--warn);
-      font-weight: 600;
-    }
+    .kpi .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .kpi .sub.stale { color: var(--warn); font-weight: 600; }
 
     .toolbar {
       display: grid;
-      grid-template-columns: minmax(200px, 1fr) minmax(220px, 320px) auto;
+      grid-template-columns: minmax(200px, 1fr) minmax(200px, 300px) minmax(150px, 190px) auto;
       gap: 10px;
       margin-bottom: 14px;
     }
 
-    .toolbar input,
-    .toolbar select {
-      width: 100%;
-      min-width: 0;
-    }
+    .toolbar input, .toolbar select { width: 100%; min-width: 0; }
 
     .card {
       background: var(--surface);
@@ -246,16 +242,9 @@
       overflow: hidden;
     }
 
-    .table-wrap {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.89rem;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
 
     th, td {
       padding: 10px 12px;
@@ -275,30 +264,26 @@
       user-select: none;
     }
 
-    th.num, td.num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
+    th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tbody tr:hover { background: var(--accent-soft); }
+    tbody tr.clickable { cursor: pointer; }
 
-    tbody tr:hover {
-      background: var(--accent-soft);
-    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; }
 
-    tbody tr.clickable {
-      cursor: pointer;
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
     }
-
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.84rem;
-    }
-
-    .copy-btn {
-      padding: 4px 9px;
-      font-size: 0.78rem;
-      border-radius: 7px;
-      min-height: 30px;
-    }
+    .pill.ok { color: var(--ok); border-color: var(--ok); background: var(--ok-soft); }
+    .pill.err { color: var(--err); border-color: var(--err); background: var(--err-soft); }
+    .pill.run { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
 
     .toast {
       position: fixed;
@@ -316,103 +301,126 @@
       transition: opacity 0.2s, transform 0.2s;
       pointer-events: none;
       font-size: 0.88rem;
-      z-index: 50;
+      z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .empty { padding: 32px 18px; text-align: center; color: var(--muted); }
+
+    /* Модалка предпросмотра */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.fullscreen-backdrop { padding: 0; }
+
+    .modal {
+      width: min(1060px, 100%);
+      max-height: 90vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal.fullscreen {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      max-height: none;
+      border-radius: 0;
+      border: 0;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
     }
+    .modal-head h2 { margin: 0; font-size: 1.05rem; }
+    .modal-head-actions { display: flex; gap: 8px; align-items: center; }
 
-    .empty {
-      padding: 32px 18px;
-      text-align: center;
+    .notice-vpn {
+      margin: 12px 16px 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--warn);
+      background: var(--warn-soft);
+      color: var(--text);
+      font-size: 0.84rem;
+    }
+    .notice-vpn strong { color: var(--warn); }
+
+    .modal-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-bar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .modal-body { overflow: auto; flex: 1 1 auto; }
+    .modal-body th, .modal-body td { white-space: nowrap; }
+    .row-actions { display: inline-flex; gap: 6px; }
+
+    .modal-foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
       color: var(--muted);
     }
 
     @media (max-width: 900px) {
-      .kpis {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-      .kpis .kpi:nth-child(4) {
-        grid-column: span 1;
-      }
-      .kpis .kpi:nth-child(5) {
-        grid-column: span 2;
-      }
+      .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .kpis .kpi:nth-child(5) { grid-column: span 2; }
+      .toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar #btnReset { grid-column: 1 / -1; }
     }
 
     @media (max-width: 760px) {
-      .wrap {
-        padding: 16px 12px 36px;
-      }
-      header {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-        margin-bottom: 14px;
-      }
-      .header-main {
-        flex: none;
-        width: 100%;
-      }
-      .actions {
-        width: 100%;
-        justify-content: flex-start;
-      }
-      .toolbar {
-        grid-template-columns: 1fr 1fr;
-      }
-      .toolbar #btnReset {
-        grid-column: 1 / -1;
-      }
-      .kpis {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .kpis .kpi:last-child {
-        grid-column: 1 / -1;
-      }
+      .wrap { padding: 16px 12px 36px; }
+      header { flex-direction: column; align-items: stretch; gap: 10px; }
+      .header-main { flex: none; width: 100%; }
+      .actions { width: 100%; justify-content: flex-start; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpis .kpi:last-child { grid-column: 1 / -1; }
     }
 
     @media (max-width: 640px) {
-      .badge {
-        white-space: normal;
-        line-height: 1.3;
-      }
-      .actions {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .seg {
-        width: 100%;
-      }
-      .seg button {
-        flex: 1 1 0;
-      }
-      #btnTheme {
-        grid-column: 1 / -1;
-      }
-      .toolbar {
-        grid-template-columns: 1fr;
-      }
+      .badge { white-space: normal; line-height: 1.3; }
+      .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .seg { width: 100%; }
+      .seg button { flex: 1 1 0; }
+      #btnTheme { grid-column: 1 / -1; }
+      .toolbar { grid-template-columns: 1fr; }
 
-      .table-wrap {
-        overflow-x: visible;
-      }
-      table, thead, tbody, tr, th, td {
-        display: block;
-        width: 100%;
-      }
-      thead {
-        display: none;
-      }
-      tbody tr {
-        padding: 12px 14px;
-        border-bottom: 1px solid var(--border);
-      }
-      tbody tr:last-child {
-        border-bottom: 0;
-      }
+      .table-wrap { overflow-x: visible; }
+      table, thead, tbody, tr, th, td { display: block; width: 100%; }
+      thead { display: none; }
+      tbody tr { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+      tbody tr:last-child { border-bottom: 0; }
       td {
         display: flex;
         align-items: baseline;
@@ -423,33 +431,18 @@
         white-space: normal;
         text-align: left;
       }
-      td.num {
-        text-align: right;
-      }
+      td.num { text-align: right; }
       td[data-label]::before {
         content: attr(data-label);
         color: var(--muted);
         font-size: 0.78rem;
         flex: 0 0 auto;
       }
-      td.action-cell {
-        justify-content: flex-end;
-        padding-top: 8px;
-      }
-      td.action-cell::before {
-        display: none;
-      }
-      .copy-btn {
-        width: 100%;
-        min-height: 36px;
-      }
-      .toast {
-        left: 12px;
-        right: 12px;
-        bottom: 12px;
-        max-width: none;
-        text-align: center;
-      }
+      td.action-cell { justify-content: flex-end; padding-top: 8px; }
+      td.action-cell::before { display: none; }
+      .copy-btn { width: 100%; min-height: 36px; }
+      .row-actions { flex-wrap: wrap; justify-content: flex-end; }
+      .toast { left: 12px; right: 12px; bottom: 12px; max-width: none; text-align: center; }
     }
   </style>
 </head>
@@ -457,7 +450,7 @@
   <div class="wrap">
     <header>
       <div class="header-main">
-        <h1>AS209242 — Подсети и GeoIP по странам</h1>
+        <h1>Подсети CLOUDFLARESPECTRUM (Cloudflare London, LLC) по странам с проверкой доступности.</h1>
         <div class="meta">
           <span class="badge"><span id="statusDot" class="dot"></span><span id="statusText">Загрузка...</span></span>
           <span id="updatedBadge" class="badge">Обновлено: —</span>
@@ -475,6 +468,9 @@
           <button id="viewSummary" type="button">Сводка</button>
         </div>
         <button id="btnRefresh" type="button">Обновить</button>
+        <button id="btnPreview" type="button">Предпросмотр</button>
+        <button id="btnCopyByCountry" type="button">По 1 из страны</button>
+        <button id="btnDownloadTxt" type="button">Скачать .txt</button>
         <button id="btnExport" class="primary" type="button">CSV</button>
         <button id="btnTheme" type="button">Тема</button>
       </div>
@@ -497,6 +493,16 @@
       <select id="countrySelect" aria-label="Выбор страны">
         <option value="">Все страны</option>
       </select>
+      <select id="markerSelect" aria-label="Маркер для формата IP#метка">
+        <option value="🟠">Маркер: 🟠</option>
+        <option value="🟢">Маркер: 🟢</option>
+        <option value="🟡">Маркер: 🟡</option>
+        <option value="🔵">Маркер: 🔵</option>
+        <option value="🟣">Маркер: 🟣</option>
+        <option value="⚪">Маркер: ⚪</option>
+        <option value="⚡">Маркер: ⚡</option>
+        <option value="">Маркер: без кружка</option>
+      </select>
       <button id="btnReset" type="button">Сбросить</button>
     </section>
 
@@ -509,6 +515,62 @@
       </div>
       <div id="emptyState" class="empty" hidden>Нет данных, подходящих под фильтр.</div>
     </section>
+  </div>
+
+  <!-- Модальное окно предпросмотра и тестов -->
+  <div id="previewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="previewModalCard" class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">Предпросмотр: по 1 IP из страны</h2>
+        <div class="modal-head-actions">
+          <button id="btnFullscreenModal" class="small" type="button">На весь экран</button>
+          <button id="btnCloseModal" class="small" type="button">Закрыть</button>
+        </div>
+      </div>
+
+      <div class="notice-vpn">
+        <strong>Важно:</strong> тестирование доступности и скорости запускайте <strong>без VPN и прокси</strong>, иначе метрики покажут путь до VPN-шлюза, а не реальный маршрут до узла. В браузере проверка идёт по HTTP/HTTPS (ограничения CORS и закрытые порты могут давать ложный отказ).
+      </div>
+
+      <div class="modal-bar">
+        <div class="modal-bar-group">
+          <button id="btnRebuildPreview" class="small" type="button">Пересобрать все IP</button>
+          <button id="btnTestAllReach" class="small" type="button">Доступность всех</button>
+          <button id="btnTestAllSpeed" class="small" type="button">Скорость всех</button>
+          <button id="btnStopTests" class="small" type="button" disabled>Стоп</button>
+        </div>
+        <div class="modal-bar-group">
+          <select id="previewFilter" aria-label="Фильтр результатов теста">
+            <option value="all">Все строки</option>
+            <option value="ok">Только доступные</option>
+            <option value="err">Без ответа / ошибка</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Строка (IP#метка)</th>
+              <th>Доступность</th>
+              <th class="num">Скорость</th>
+              <th>Действия</th>
+            </tr>
+          </thead>
+          <tbody id="previewTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-foot">
+        <span id="previewSummary">Строк: 0</span>
+        <div class="modal-bar-group">
+          <button id="btnCopyPreviewAll" class="small" type="button">Копировать список</button>
+          <button id="btnCopyPreviewOk" class="small" type="button">Копировать доступные</button>
+          <button id="btnDownloadPreviewTxt" class="primary small" type="button">Скачать .txt</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -527,11 +589,17 @@
       updatedAt: null,
       sourceUsed: null,
       lang: localStorage.getItem("geoip_lang") || "ru",
+      marker: localStorage.getItem("geoip_marker") ?? "🟠",
       view: "subnets",
       country: "",
       search: "",
       sortKey: "cidr",
-      sortDir: "asc"
+      sortDir: "asc",
+      previewEntries: [],
+      previewFilter: "all",
+      modalFullscreen: false,
+      testAbort: null,
+      testing: false
     };
 
     const $ = (id) => document.getElementById(id);
@@ -541,13 +609,49 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard?.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
     }
 
     function ipToInt(ip) {
       const parts = ip.split(".").map(Number);
       if (parts.length !== 4 || parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) return null;
       return (((parts[0] << 24) >>> 0) + (parts[1] << 16) + (parts[2] << 8) + parts[3]) >>> 0;
+    }
+
+    function intToIp(num) {
+      return [
+        (num >>> 24) & 255,
+        (num >>> 16) & 255,
+        (num >>> 8) & 255,
+        num & 255
+      ].join(".");
+    }
+
+    function randomIpFromRow(row) {
+      if (typeof row.startInt !== "number" || typeof row.endInt !== "number") {
+        return row.start || row.cidr.split("/")[0];
+      }
+      const min = row.count > 2 ? row.startInt + 1 : row.startInt;
+      const max = row.count > 2 ? row.endInt - 1 : row.endInt;
+      if (min > max) return row.start;
+      const span = max - min + 1;
+      const offset = Math.floor(Math.random() * span);
+      return intToIp((min + offset) >>> 0);
     }
 
     function formatNum(n) {
@@ -588,14 +692,10 @@
       if (diffSec < 60) return "только что";
 
       const diffMin = Math.floor(diffSec / 60);
-      if (diffMin < 60) {
-        return `${diffMin} ${pluralRu(diffMin, "минуту", "минуты", "минут")} назад`;
-      }
+      if (diffMin < 60) return `${diffMin} ${pluralRu(diffMin, "минуту", "минуты", "минут")} назад`;
 
       const diffHours = Math.floor(diffMin / 60);
-      if (diffHours < 24) {
-        return `${diffHours} ${pluralRu(diffHours, "час", "часа", "часов")} назад`;
-      }
+      if (diffHours < 24) return `${diffHours} ${pluralRu(diffHours, "час", "часа", "часов")} назад`;
 
       const diffDays = Math.floor(diffHours / 24);
       const remHours = diffHours % 24;
@@ -636,6 +736,17 @@
         ? (row.country_ru || row.country_en || iso)
         : (row.country_en || row.country_ru || iso);
       return row.flag ? `${row.flag} ${name}` : name;
+    }
+
+    function formatCountryTag(row) {
+      const iso = row.iso || "ZZ";
+      const name = iso === "ZZ"
+        ? (state.lang === "ru" ? "Не определена" : "Unknown")
+        : (state.lang === "ru"
+          ? (row.country_ru || row.country_en || iso)
+          : (row.country_en || row.country_ru || iso));
+      const flag = row.flag || (iso === "ZZ" ? "🏳️" : "");
+      return [flag, state.marker, name].filter(Boolean).join(" ");
     }
 
     function normalizeItem(raw) {
@@ -738,15 +849,300 @@
       });
     }
 
+    function buildCountryIpEntries() {
+      const filtered = getFilteredItems();
+      if (!filtered.length) return [];
+
+      const groups = new Map();
+      for (const row of filtered) {
+        const iso = row.iso || "ZZ";
+        const arr = groups.get(iso) || [];
+        arr.push(row);
+        groups.set(iso, arr);
+      }
+
+      return [...groups.values()]
+        .map((rows, idx) => {
+          const pickedRow = rows[Math.floor(Math.random() * rows.length)];
+          const ip = randomIpFromRow(pickedRow);
+          const tag = formatCountryTag(pickedRow);
+          return {
+            id: `${pickedRow.iso}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
+            ip,
+            iso: pickedRow.iso,
+            line: `${ip}#${tag}`,
+            label: countryLabel(pickedRow),
+            reachStatus: "idle",
+            reachDetail: "—",
+            speedStatus: "idle",
+            speedMs: null
+          };
+        })
+        .sort((a, b) => a.label.localeCompare(b.label, state.lang));
+    }
+
+    function rerollPreviewEntry(entry) {
+      const pool = getFilteredItems().filter((r) => (r.iso || "ZZ") === entry.iso);
+      if (!pool.length) return;
+      const pickedRow = pool[Math.floor(Math.random() * pool.length)];
+      const ip = randomIpFromRow(pickedRow);
+      const tag = formatCountryTag(pickedRow);
+      entry.ip = ip;
+      entry.label = countryLabel(pickedRow);
+      entry.line = `${ip}#${tag}`;
+      entry.reachStatus = "idle";
+      entry.reachDetail = "—";
+      entry.speedStatus = "idle";
+      entry.speedMs = null;
+      renderPreview();
+      showToast(`Новый IP для ${entry.label}: ${ip}`);
+    }
+
+    async function probeHttp(ip, path, timeoutMs, signal) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      const onAbort = () => ctrl.abort();
+      signal?.addEventListener("abort", onAbort, { once: true });
+
+      const t0 = performance.now();
+      try {
+        await fetch(`https://${ip}${path}?t=${Date.now()}`, {
+          mode: "no-cors",
+          cache: "no-store",
+          signal: ctrl.signal
+        });
+        return { ok: true, ms: Math.round(performance.now() - t0), scheme: "https" };
+      } catch {
+        if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+        try {
+          await fetch(`http://${ip}${path}?t=${Date.now()}`, {
+            mode: "no-cors",
+            cache: "no-store",
+            signal: ctrl.signal
+          });
+          return { ok: true, ms: Math.round(performance.now() - t0), scheme: "http" };
+        } catch {
+          if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+          return { ok: false, ms: null, scheme: null };
+        }
+      } finally {
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", onAbort);
+      }
+    }
+
+    async function testReachability(entry, signal) {
+      entry.reachStatus = "run";
+      entry.reachDetail = "проверка...";
+      renderPreview();
+      try {
+        const res = await probeHttp(entry.ip, "/", 3500, signal);
+        if (res.ok) {
+          entry.reachStatus = "ok";
+          entry.reachDetail = `OK (${res.scheme})`;
+        } else {
+          entry.reachStatus = "err";
+          entry.reachDetail = "FAIL";
+        }
+      } catch {
+        entry.reachStatus = "err";
+        entry.reachDetail = "СТОП";
+      }
+      renderPreview();
+    }
+
+    async function testSpeed(entry, signal) {
+      entry.speedStatus = "run";
+      entry.speedMs = null;
+      renderPreview();
+      try {
+        const res = await probeHttp(entry.ip, "/favicon.ico", 4500, signal);
+        if (res.ok && res.ms !== null) {
+          entry.speedStatus = "ok";
+          entry.speedMs = res.ms;
+        } else {
+          entry.speedStatus = "err";
+          entry.speedMs = null;
+        }
+      } catch {
+        entry.speedStatus = "err";
+        entry.speedMs = null;
+      }
+      renderPreview();
+    }
+
+    async function runBatchTest(mode) {
+      if (!state.previewEntries.length || state.testing) return;
+      state.testing = true;
+      state.testAbort = new AbortController();
+      $("btnStopTests").disabled = false;
+      $("btnTestAllReach").disabled = true;
+      $("btnTestAllSpeed").disabled = true;
+
+      const concurrency = 6;
+      const queue = [...state.previewEntries];
+
+      async function worker() {
+        while (queue.length && !state.testAbort.signal.aborted) {
+          const entry = queue.shift();
+          if (mode === "reach") {
+            await testReachability(entry, state.testAbort.signal);
+          } else {
+            await testSpeed(entry, state.testAbort.signal);
+          }
+        }
+      }
+
+      await Promise.all(Array.from({ length: concurrency }, worker));
+
+      state.testing = false;
+      state.testAbort = null;
+      $("btnStopTests").disabled = true;
+      $("btnTestAllReach").disabled = false;
+      $("btnTestAllSpeed").disabled = false;
+      showToast(mode === "reach" ? "Проверка доступности завершена" : "Замер скорости завершён");
+    }
+
+    function syncFullscreenUi() {
+      const card = $("previewModalCard");
+      const backdrop = $("previewModal");
+      const active = state.modalFullscreen || Boolean(document.fullscreenElement);
+      card.classList.toggle("fullscreen", active);
+      backdrop.classList.toggle("fullscreen-backdrop", active);
+      $("btnFullscreenModal").textContent = active ? "Обычный размер" : "На весь экран";
+    }
+
+    async function toggleModalFullscreen() {
+      const card = $("previewModalCard");
+      const next = !(state.modalFullscreen || Boolean(document.fullscreenElement));
+      state.modalFullscreen = next;
+
+      try {
+        if (next && card.requestFullscreen && !document.fullscreenElement) {
+          await card.requestFullscreen();
+        } else if (!next && document.fullscreenElement) {
+          await document.exitFullscreen();
+        }
+      } catch {
+        // Fallback на CSS-режим fullscreen, если браузер запретил Fullscreen API
+      }
+      syncFullscreenUi();
+    }
+
+    function openPreviewModal() {
+      state.previewEntries = buildCountryIpEntries();
+      if (!state.previewEntries.length) {
+        showToast("Нет подсетей для предпросмотра");
+        return;
+      }
+      state.previewFilter = "all";
+      $("previewFilter").value = "all";
+      $("previewModal").classList.add("open");
+      syncFullscreenUi();
+      renderPreview();
+    }
+
+    async function closePreviewModal() {
+      state.testAbort?.abort();
+      state.modalFullscreen = false;
+      if (document.fullscreenElement) {
+        try { await document.exitFullscreen(); } catch {}
+      }
+      syncFullscreenUi();
+      $("previewModal").classList.remove("open");
+    }
+
+    function getFilteredPreviewEntries() {
+      if (state.previewFilter === "ok") {
+        return state.previewEntries.filter((e) => e.reachStatus === "ok" || e.speedStatus === "ok");
+      }
+      if (state.previewFilter === "err") {
+        return state.previewEntries.filter((e) => e.reachStatus === "err" || e.speedStatus === "err");
+      }
+      return state.previewEntries;
+    }
+
+    function renderPreview() {
+      const list = getFilteredPreviewEntries();
+      const tbody = $("previewTbody");
+
+      tbody.innerHTML = list.map((e) => {
+        const reachCls = e.reachStatus === "ok" ? "ok" : e.reachStatus === "err" ? "err" : e.reachStatus === "run" ? "run" : "";
+        const speedCls = e.speedStatus === "ok" ? "ok" : e.speedStatus === "err" ? "err" : e.speedStatus === "run" ? "run" : "";
+        const speedText = e.speedStatus === "run"
+          ? "замер..."
+          : e.speedMs !== null
+            ? `${e.speedMs} ms`
+            : e.speedStatus === "err" ? "нет ответа" : "—";
+
+        return `
+          <tr data-id="${e.id}">
+            <td class="mono">${e.line}</td>
+            <td><span class="pill ${reachCls}">${e.reachDetail}</span></td>
+            <td class="num mono"><span class="pill ${speedCls}">${speedText}</span></td>
+            <td>
+              <div class="row-actions">
+                <button class="small" data-act="reroll" type="button">Рандом</button>
+                <button class="small" data-act="reach" type="button">Доступность</button>
+                <button class="small" data-act="speed" type="button">Скорость</button>
+                <button class="small" data-act="copy" type="button">Копировать</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join("");
+
+      const okReach = state.previewEntries.filter((e) => e.reachStatus === "ok").length;
+      const measured = state.previewEntries.filter((e) => e.speedMs !== null);
+      const avgMs = measured.length
+        ? Math.round(measured.reduce((a, b) => a + b.speedMs, 0) / measured.length)
+        : null;
+
+      $("previewSummary").textContent =
+        `Строк: ${state.previewEntries.length} · Доступно: ${okReach}` +
+        (avgMs !== null ? ` · Средний RTT: ${avgMs} ms` : "");
+
+      tbody.querySelectorAll("tr[data-id]").forEach((tr) => {
+        const entry = state.previewEntries.find((x) => x.id === tr.dataset.id);
+        if (!entry) return;
+        tr.querySelector('[data-act="reroll"]').addEventListener("click", () => rerollPreviewEntry(entry));
+        tr.querySelector('[data-act="reach"]').addEventListener("click", () => testReachability(entry, state.testAbort?.signal));
+        tr.querySelector('[data-act="speed"]').addEventListener("click", () => testSpeed(entry, state.testAbort?.signal));
+        tr.querySelector('[data-act="copy"]').addEventListener("click", async () => {
+          await copyText(entry.line);
+          showToast(`Скопировано: ${entry.line}`);
+        });
+      });
+    }
+
+    async function copyOneIpPerCountry() {
+      const entries = buildCountryIpEntries();
+      if (!entries.length) {
+        showToast("Нет подсетей для копирования");
+        return;
+      }
+      await copyText(entries.map((e) => e.line).join("\n"));
+      showToast(`Скопировано ${entries.length} IP (по 1 из страны)`);
+    }
+
+    function downloadTxtLines(lines, suffix) {
+      if (!lines.length) {
+        showToast("Нет строк для выгрузки");
+        return;
+      }
+      const blob = new Blob([lines.join("\n") + "\n"], { type: "text/plain;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      const scope = state.country || "all";
+      a.download = `as209242-by-country-${scope}-${suffix}-${state.lang}.txt`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast(`Скачано ${lines.length} строк в .txt`);
+    }
+
     function getSummary(filtered) {
       const map = new Map();
       for (const item of filtered) {
-        const cur = map.get(item.iso) || {
-          iso: item.iso,
-          country: countryLabel(item),
-          subnets: 0,
-          ips: 0
-        };
+        const cur = map.get(item.iso) || { iso: item.iso, country: countryLabel(item), subnets: 0, ips: 0 };
         cur.subnets += 1;
         cur.ips += item.count;
         map.set(item.iso, cur);
@@ -757,11 +1153,8 @@
     function sortRows(rows, isSummary) {
       const { sortKey, sortDir } = state;
       const mult = sortDir === "asc" ? 1 : -1;
-
       return [...rows].sort((a, b) => {
-        if (!isSummary && sortKey === "cidr") {
-          return ((a.startInt ?? 0) - (b.startInt ?? 0)) * mult;
-        }
+        if (!isSummary && sortKey === "cidr") return ((a.startInt ?? 0) - (b.startInt ?? 0)) * mult;
         const va = a[sortKey];
         const vb = b[sortKey];
         if (typeof va === "number" && typeof vb === "number") return (va - vb) * mult;
@@ -829,13 +1222,17 @@
             <td data-label="Диапазон" class="mono">${r.start} - ${r.end}</td>
             <td data-label="Страна">${countryLabel(r)}</td>
             <td data-label="IP" class="num">${formatNum(r.count)}</td>
-            <td class="num action-cell"><button class="copy-btn" data-cidr="${r.cidr}" type="button">Копировать</button></td>
+            <td class="num action-cell"><button class="copy-btn" data-cidr="${r.cidr}" type="button">Копировать IP</button></td>
           </tr>`).join("");
 
+        const byCidr = new Map(rows.map((r) => [r.cidr, r]));
         tbody.querySelectorAll(".copy-btn").forEach((btn) => {
           btn.addEventListener("click", async () => {
-            await navigator.clipboard?.writeText(btn.dataset.cidr);
-            showToast(`Скопировано: ${btn.dataset.cidr}`);
+            const row = byCidr.get(btn.dataset.cidr);
+            if (!row) return;
+            const ip = randomIpFromRow(row);
+            await copyText(ip);
+            showToast(`Скопирован IP: ${ip} (${row.cidr})`);
           });
         });
       }
@@ -873,6 +1270,7 @@
       $("langEn").classList.toggle("active", state.lang === "en");
       $("viewSubnets").classList.toggle("active", state.view === "subnets");
       $("viewSummary").classList.toggle("active", state.view === "summary");
+      $("markerSelect").value = state.marker;
     }
 
     $("langRu").addEventListener("click", () => {
@@ -891,6 +1289,11 @@
       render();
     });
 
+    $("markerSelect").addEventListener("change", (e) => {
+      state.marker = e.target.value;
+      localStorage.setItem("geoip_marker", state.marker);
+    });
+
     $("viewSubnets").addEventListener("click", () => { state.view = "subnets"; state.sortKey = "cidr"; syncButtons(); render(); });
     $("viewSummary").addEventListener("click", () => { state.view = "summary"; state.sortKey = "ips"; state.sortDir = "desc"; syncButtons(); render(); });
     $("countrySelect").addEventListener("change", (e) => { state.country = e.target.value; render(); });
@@ -903,6 +1306,53 @@
       render();
     });
     $("btnRefresh").addEventListener("click", () => loadDataset(true));
+    $("btnPreview").addEventListener("click", openPreviewModal);
+    $("btnFullscreenModal").addEventListener("click", toggleModalFullscreen);
+    $("btnCloseModal").addEventListener("click", closePreviewModal);
+    $("previewModal").addEventListener("click", (e) => {
+      if (e.target === $("previewModal")) closePreviewModal();
+    });
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement) state.modalFullscreen = false;
+      syncFullscreenUi();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && $("previewModal").classList.contains("open")) {
+        closePreviewModal();
+      }
+    });
+    $("btnRebuildPreview").addEventListener("click", () => {
+      state.testAbort?.abort();
+      state.previewEntries = buildCountryIpEntries();
+      renderPreview();
+      showToast("Список IP пересобран");
+    });
+    $("btnTestAllReach").addEventListener("click", () => runBatchTest("reach"));
+    $("btnTestAllSpeed").addEventListener("click", () => runBatchTest("speed"));
+    $("btnStopTests").addEventListener("click", () => state.testAbort?.abort());
+    $("previewFilter").addEventListener("change", (e) => { state.previewFilter = e.target.value; renderPreview(); });
+    $("btnCopyPreviewAll").addEventListener("click", async () => {
+      await copyText(state.previewEntries.map((e) => e.line).join("\n"));
+      showToast("Скопирован весь список");
+    });
+    $("btnCopyPreviewOk").addEventListener("click", async () => {
+      const okLines = state.previewEntries
+        .filter((e) => e.reachStatus === "ok" || e.speedStatus === "ok")
+        .map((e) => e.line);
+      if (!okLines.length) {
+        showToast("Нет доступных строк для копирования");
+        return;
+      }
+      await copyText(okLines.join("\n"));
+      showToast(`Скопировано доступных строк: ${okLines.length}`);
+    });
+    $("btnDownloadPreviewTxt").addEventListener("click", () => {
+      const okEntries = state.previewEntries.filter((e) => e.reachStatus === "ok" || e.speedStatus === "ok");
+      const source = okEntries.length ? okEntries : state.previewEntries;
+      downloadTxtLines(source.map((e) => e.line), okEntries.length ? "ok" : "preview");
+    });
+    $("btnCopyByCountry").addEventListener("click", copyOneIpPerCountry);
+    $("btnDownloadTxt").addEventListener("click", () => downloadTxtLines(buildCountryIpEntries().map((e) => e.line), "list"));
     $("btnExport").addEventListener("click", exportCsv);
     $("btnTheme").addEventListener("click", () => {
       const root = document.documentElement;
