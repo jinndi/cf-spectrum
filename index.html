@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AS209242 GeoIP — Подсети и страны</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182133;
+      --border: #263248;
+      --text: #e6edf7;
+      --muted: #93a4bf;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.14);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --err: #ef4444;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 12px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #eef2f8;
+      --border: #d6deeb;
+      --text: #131c2e;
+      --muted: #5a6a85;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .badge.stale {
+      border-color: var(--warn);
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.err { background: var(--err); }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, select, input {
+      font: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover, select:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+    }
+
+    .seg button.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi.stale {
+      border-color: var(--warn);
+    }
+
+    .kpi .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .kpi .val {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .kpi .sub.stale {
+      color: var(--warn);
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(240px, 340px) auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .toolbar { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th.num, td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr:hover {
+      background: var(--accent-soft);
+    }
+
+    tbody tr.clickable {
+      cursor: pointer;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+    }
+
+    .copy-btn {
+      padding: 3px 8px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--surface-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      font-size: 0.88rem;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .empty {
+      padding: 32px;
+      text-align: center;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>AS209242 — Подсети и GeoIP по странам</h1>
+        <div class="meta">
+          <span class="badge"><span id="statusDot" class="dot"></span><span id="statusText">Загрузка...</span></span>
+          <span id="updatedBadge" class="badge">Обновлено: —</span>
+          <span id="sourceInfo">Источник: —</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="seg" role="group" aria-label="Язык стран">
+          <button id="langRu" class="active" type="button">RU</button>
+          <button id="langEn" type="button">EN</button>
+        </div>
+        <div class="seg" role="group" aria-label="Режим таблицы">
+          <button id="viewSubnets" class="active" type="button">Подсети</button>
+          <button id="viewSummary" type="button">Сводка</button>
+        </div>
+        <button id="btnRefresh" type="button">Обновить</button>
+        <button id="btnExport" class="primary" type="button">CSV</button>
+        <button id="btnTheme" type="button">Тема</button>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi"><div class="label">Подсетей (фильтр)</div><div id="kpiSubnets" class="val">0</div></div>
+      <div class="kpi"><div class="label">IP-адресов (фильтр)</div><div id="kpiIps" class="val">0</div></div>
+      <div class="kpi"><div class="label">Стран (фильтр)</div><div id="kpiCountries" class="val">0</div></div>
+      <div class="kpi"><div class="label">Всего в датасете</div><div id="kpiTotal" class="val">0</div></div>
+      <div id="kpiUpdatedCard" class="kpi">
+        <div class="label">Дата обновления</div>
+        <div id="kpiUpdated" class="val" style="font-size: 1.05rem;">—</div>
+        <div id="kpiUpdatedAge" class="sub">—</div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <input id="searchInput" type="search" placeholder="Поиск по CIDR, IP (например 5.10.245.10), ISO или стране..." />
+      <select id="countrySelect" aria-label="Выбор страны">
+        <option value="">Все страны</option>
+      </select>
+      <button id="btnReset" type="button">Сбросить</button>
+    </section>
+
+    <section class="card">
+      <div class="table-wrap">
+        <table id="dataTable">
+          <thead id="thead"></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="empty" hidden>Нет данных, подходящих под фильтр.</div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // Замени <USER>/<REPO> на свой репозиторий или оставь ./as209242-countries.json для локального теста
+    const DATA_URLS = [
+      "https://cdn.jsdelivr.net/gh/<USER>/<REPO>@main/as209242-countries.json",
+      "https://raw.githubusercontent.com/<USER>/<REPO>/refs/heads/main/as209242-countries.json",
+      "./as209242-countries.json"
+    ];
+
+    const STALE_DAYS = 7;
+
+    const state = {
+      items: [],
+      updatedAt: null,
+      sourceUsed: null,
+      lang: localStorage.getItem("geoip_lang") || "ru",
+      view: "subnets", // "subnets" | "summary"
+      country: "",
+      search: "",
+      sortKey: "cidr",
+      sortDir: "asc"
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function ipToInt(ip) {
+      const parts = ip.split(".").map(Number);
+      if (parts.length !== 4 || parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) return null;
+      return (((parts[0] << 24) >>> 0) + (parts[1] << 16) + (parts[2] << 8) + parts[3]) >>> 0;
+    }
+
+    function formatNum(n) {
+      return Number(n || 0).toLocaleString("ru-RU");
+    }
+
+    function pluralRu(n, one, few, many) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return one;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
+      return many;
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso);
+      return (
+        d.toLocaleString("ru-RU", {
+          timeZone: "Europe/Moscow",
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        }) + " МСК"
+      );
+    }
+
+    function formatRelativeAge(iso) {
+      if (!iso) return "";
+      const ts = new Date(iso).getTime();
+      if (Number.isNaN(ts)) return "";
+
+      const diffSec = Math.floor((Date.now() - ts) / 1000);
+      if (diffSec < 0) return "из будущего";
+      if (diffSec < 60) return "только что";
+
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) {
+        return `${diffMin} ${pluralRu(diffMin, "минуту", "минуты", "минут")} назад`;
+      }
+
+      const diffHours = Math.floor(diffMin / 60);
+      if (diffHours < 24) {
+        return `${diffHours} ${pluralRu(diffHours, "час", "часа", "часов")} назад`;
+      }
+
+      const diffDays = Math.floor(diffHours / 24);
+      const remHours = diffHours % 24;
+      const dayPart = `${diffDays} ${pluralRu(diffDays, "день", "дня", "дней")}`;
+      if (remHours > 0 && diffDays < 7) {
+        return `${dayPart} ${remHours} ${pluralRu(remHours, "час", "часа", "часов")} назад`;
+      }
+      return `${dayPart} назад`;
+    }
+
+    function isDatasetStale(iso) {
+      if (!iso) return false;
+      const ts = new Date(iso).getTime();
+      if (Number.isNaN(ts)) return false;
+      return (Date.now() - ts) > STALE_DAYS * 24 * 60 * 60 * 1000;
+    }
+
+    function renderUpdatedMeta() {
+      const abs = formatDate(state.updatedAt);
+      const rel = formatRelativeAge(state.updatedAt);
+      const stale = isDatasetStale(state.updatedAt);
+
+      const badge = $("updatedBadge");
+      badge.textContent = rel ? `Обновлено: ${abs} (${rel})` : `Обновлено: ${abs}`;
+      badge.title = state.updatedAt ? `ISO: ${state.updatedAt}` : "";
+      badge.classList.toggle("stale", stale);
+
+      $("kpiUpdated").textContent = abs;
+      $("kpiUpdatedAge").textContent = rel || "—";
+      $("kpiUpdatedAge").classList.toggle("stale", stale);
+      $("kpiUpdatedCard").classList.toggle("stale", stale);
+    }
+
+    function countryLabel(row) {
+      const iso = row.iso || "ZZ";
+      if (iso === "ZZ") return state.lang === "ru" ? "Не определена" : "Unknown";
+      const name = state.lang === "ru"
+        ? (row.country_ru || row.country_en || iso)
+        : (row.country_en || row.country_ru || iso);
+      return row.flag ? `${row.flag} ${name}` : name;
+    }
+
+    function normalizeItem(raw) {
+      const start = raw.start || raw.cidr.split("/")[0];
+      const end = raw.end || start;
+      return {
+        cidr: raw.cidr,
+        start,
+        end,
+        startInt: ipToInt(start),
+        endInt: ipToInt(end),
+        count: Number(raw.count || 0),
+        iso: raw.iso || "ZZ",
+        flag: raw.flag || "",
+        country_en: raw.country_en || raw.country || "Unknown",
+        country_ru: raw.country_ru || raw.country_en || raw.country || "Unknown"
+      };
+    }
+
+    async function loadDataset(forceFresh = false) {
+      $("statusDot").className = "dot";
+      $("statusText").textContent = "Загрузка...";
+
+      let lastErr = null;
+      for (const base of DATA_URLS) {
+        if (base.includes("<USER>")) continue;
+        const url = forceFresh ? `${base}${base.includes("?") ? "&" : "?"}t=${Date.now()}` : base;
+        try {
+          const res = await fetch(url, { cache: forceFresh ? "no-store" : "default" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          const rawItems = Array.isArray(json) ? json : (json.items || []);
+
+          state.items = rawItems.map(normalizeItem);
+          state.updatedAt =
+            json.updated_at ||
+            json.generated_at ||
+            res.headers.get("last-modified") ||
+            null;
+          state.sourceUsed = base;
+
+          $("statusDot").className = "dot ok";
+          $("statusText").textContent = "Загружено";
+          $("sourceInfo").textContent = `Источник: ${base.startsWith("http") ? new URL(base).host : "local"}`;
+
+          renderUpdatedMeta();
+          populateCountrySelect();
+          render();
+          return;
+        } catch (e) {
+          lastErr = e;
+        }
+      }
+
+      $("statusDot").className = "dot err";
+      $("statusText").textContent = "Ошибка загрузки";
+      $("emptyState").hidden = false;
+      $("emptyState").textContent = `Не удалось загрузить датасет (${lastErr ? lastErr.message : "проверьте DATA_URLS"}).`;
+    }
+
+    function populateCountrySelect() {
+      const select = $("countrySelect");
+      const prev = state.country;
+      const map = new Map();
+
+      for (const item of state.items) {
+        const cur = map.get(item.iso) || { iso: item.iso, subnets: 0, ips: 0, sample: item };
+        cur.subnets += 1;
+        cur.ips += item.count;
+        map.set(item.iso, cur);
+      }
+
+      const list = [...map.values()].sort((a, b) =>
+        countryLabel(a.sample).localeCompare(countryLabel(b.sample), state.lang)
+      );
+
+      select.innerHTML = `<option value="">Все страны (${map.size})</option>` + list.map((c) => {
+        const label = countryLabel(c.sample);
+        return `<option value="${c.iso}">${label} — ${c.subnets} / ${formatNum(c.ips)}</option>`;
+      }).join("");
+
+      select.value = map.has(prev) ? prev : "";
+      state.country = select.value;
+    }
+
+    function getFilteredItems() {
+      const q = state.search.trim().toLowerCase();
+      const qIp = ipToInt(q);
+
+      return state.items.filter((item) => {
+        if (state.country && item.iso !== state.country) return false;
+        if (!q) return true;
+
+        if (qIp !== null && item.startInt !== null && item.endInt !== null) {
+          if (qIp >= item.startInt && qIp <= item.endInt) return true;
+        }
+
+        const hay = `${item.cidr} ${item.start} ${item.end} ${item.iso} ${item.country_ru} ${item.country_en}`.toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function getSummary(filtered) {
+      const map = new Map();
+      for (const item of filtered) {
+        const cur = map.get(item.iso) || {
+          iso: item.iso,
+          country: countryLabel(item),
+          subnets: 0,
+          ips: 0
+        };
+        cur.subnets += 1;
+        cur.ips += item.count;
+        map.set(item.iso, cur);
+      }
+      return [...map.values()];
+    }
+
+    function sortRows(rows, isSummary) {
+      const { sortKey, sortDir } = state;
+      const mult = sortDir === "asc" ? 1 : -1;
+
+      return [...rows].sort((a, b) => {
+        if (!isSummary && sortKey === "cidr") {
+          return ((a.startInt ?? 0) - (b.startInt ?? 0)) * mult;
+        }
+        const va = a[sortKey];
+        const vb = b[sortKey];
+        if (typeof va === "number" && typeof vb === "number") return (va - vb) * mult;
+        return String(va ?? "").localeCompare(String(vb ?? ""), state.lang) * mult;
+      });
+    }
+
+    function render() {
+      const filtered = getFilteredItems();
+      const totalIps = state.items.reduce((acc, x) => acc + x.count, 0);
+      const filteredIps = filtered.reduce((acc, x) => acc + x.count, 0);
+      const uniqueCountries = new Set(filtered.map((x) => x.iso));
+
+      $("kpiSubnets").textContent = formatNum(filtered.length);
+      $("kpiIps").textContent = formatNum(filteredIps);
+      $("kpiCountries").textContent = formatNum(uniqueCountries.size);
+      $("kpiTotal").textContent = `${formatNum(state.items.length)} / ${formatNum(totalIps)}`;
+
+      const thead = $("thead");
+      const tbody = $("tbody");
+      const empty = $("emptyState");
+
+      if (state.view === "summary") {
+        const summary = sortRows(getSummary(filtered), true);
+        thead.innerHTML = `
+          <tr>
+            <th data-key="country">Страна</th>
+            <th data-key="iso">ISO</th>
+            <th data-key="subnets" class="num">Подсетей</th>
+            <th data-key="ips" class="num">Всего IP</th>
+          </tr>`;
+        empty.hidden = summary.length > 0;
+        tbody.innerHTML = summary.map((r) => `
+          <tr class="clickable" data-iso="${r.iso}">
+            <td>${r.country}</td>
+            <td class="mono">${r.iso}</td>
+            <td class="num">${formatNum(r.subnets)}</td>
+            <td class="num">${formatNum(r.ips)}</td>
+          </tr>`).join("");
+
+        tbody.querySelectorAll("tr[data-iso]").forEach((tr) => {
+          tr.addEventListener("click", () => {
+            state.country = tr.dataset.iso;
+            $("countrySelect").value = state.country;
+            state.view = "subnets";
+            state.sortKey = "cidr";
+            syncButtons();
+            render();
+          });
+        });
+      } else {
+        const rows = sortRows(filtered, false);
+        thead.innerHTML = `
+          <tr>
+            <th data-key="cidr">Network (CIDR)</th>
+            <th data-key="startInt">IP Range</th>
+            <th data-key="${state.lang === "ru" ? "country_ru" : "country_en"}">Country</th>
+            <th data-key="count" class="num">IP Count</th>
+            <th></th>
+          </tr>`;
+        empty.hidden = rows.length > 0;
+        tbody.innerHTML = rows.map((r) => `
+          <tr>
+            <td class="mono">${r.cidr}</td>
+            <td class="mono">${r.start} - ${r.end}</td>
+            <td>${countryLabel(r)}</td>
+            <td class="num">${formatNum(r.count)}</td>
+            <td class="num"><button class="copy-btn" data-cidr="${r.cidr}" type="button">Копировать</button></td>
+          </tr>`).join("");
+
+        tbody.querySelectorAll(".copy-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            await navigator.clipboard?.writeText(btn.dataset.cidr);
+            showToast(`Скопировано: ${btn.dataset.cidr}`);
+          });
+        });
+      }
+
+      thead.querySelectorAll("th[data-key]").forEach((th) => {
+        th.addEventListener("click", () => {
+          const k = th.dataset.key;
+          if (state.sortKey === k) {
+            state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+          } else {
+            state.sortKey = k;
+            state.sortDir = k === "count" || k === "ips" || k === "subnets" ? "desc" : "asc";
+          }
+          render();
+        });
+      });
+    }
+
+    function exportCsv() {
+      const filtered = getFilteredItems();
+      const lines = ["CIDR,Start,End,IP_Count,ISO,Country_RU,Country_EN"];
+      for (const r of filtered) {
+        lines.push([r.cidr, r.start, r.end, r.count, r.iso, `"${r.country_ru}"`, `"${r.country_en}"`].join(","));
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `as209242-${state.country || "all"}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function syncButtons() {
+      $("langRu").classList.toggle("active", state.lang === "ru");
+      $("langEn").classList.toggle("active", state.lang === "en");
+      $("viewSubnets").classList.toggle("active", state.view === "subnets");
+      $("viewSummary").classList.toggle("active", state.view === "summary");
+    }
+
+    $("langRu").addEventListener("click", () => {
+      state.lang = "ru";
+      localStorage.setItem("geoip_lang", "ru");
+      syncButtons();
+      populateCountrySelect();
+      render();
+    });
+
+    $("langEn").addEventListener("click", () => {
+      state.lang = "en";
+      localStorage.setItem("geoip_lang", "en");
+      syncButtons();
+      populateCountrySelect();
+      render();
+    });
+
+    $("viewSubnets").addEventListener("click", () => { state.view = "subnets"; state.sortKey = "cidr"; syncButtons(); render(); });
+    $("viewSummary").addEventListener("click", () => { state.view = "summary"; state.sortKey = "ips"; state.sortDir = "desc"; syncButtons(); render(); });
+    $("countrySelect").addEventListener("change", (e) => { state.country = e.target.value; render(); });
+    $("searchInput").addEventListener("input", (e) => { state.search = e.target.value; render(); });
+    $("btnReset").addEventListener("click", () => {
+      state.country = "";
+      state.search = "";
+      $("countrySelect").value = "";
+      $("searchInput").value = "";
+      render();
+    });
+    $("btnRefresh").addEventListener("click", () => loadDataset(true));
+    $("btnExport").addEventListener("click", exportCsv);
+    $("btnTheme").addEventListener("click", () => {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    });
+
+    setInterval(() => {
+      if (state.updatedAt) renderUpdatedMeta();
+    }, 60_000);
+
+    syncButtons();
+    loadDataset(false);
+  </script>
+</body>
+</html>

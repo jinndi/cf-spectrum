@@ -1,0 +1,44 @@
+name: Build AS209242 GeoIP Dataset
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Каждый понедельник в 04:37 UTC (07:37 МСК)
+    - cron: '37 4 * * 1'
+
+jobs:
+  build-geoip:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install geoip2
+
+      - name: Build as209242-countries.json
+        run: python build_geoip_json.py
+
+      - name: Commit and Push changes
+        env:
+          TZ: "Europe/Moscow"
+        run: |
+          if [ -z "$(git status --porcelain as209242-countries.json)" ]; then
+            echo "Изменений в as209242-countries.json нет."
+          else
+            git config --global user.name "github-actions[bot]"
+            git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add as209242-countries.json
+            git commit -m "[auto] Update AS209242 GeoIP dataset $(date '+%Y-%m-%d %H:%M:%S')"
+            git pull origin main --rebase
+            git push
+          fi
