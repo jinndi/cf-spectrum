@@ -2,7 +2,7 @@
   "asn": 209242,
   "source": "https://raw.githubusercontent.com/ipverse/as-ip-blocks/refs/heads/master/as/209242/aggregated.json",
   "geoip_source": "https://github.com/P3TERX/GeoLite.mmdb/raw/download/GeoLite2-Country.mmdb",
-  "updated_at": "2026-12-19T18:40:00.449946+00:00",
+  "updated_at": "2026-12-21T12:17:33.467513+00:00",
   "total_subnets": 225,
   "total_ips": 96512,
   "items": [
